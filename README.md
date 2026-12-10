@@ -63,6 +63,67 @@ claude mcp add taskflow \
   -- /absolute/path/to/taskflow-mcp/.venv/bin/taskflow-mcp
 ```
 
+**DeepSeek Harness** — through a configuration-only bundle that inserts the
+shipped `@deepseek-ai/dsh-mcp-client` plugin: a directory with a
+`package.json` manifest (`"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }`)
+and this `cordis.patch.yml`, installed from **Plugins → Add plugin**:
+
+```yaml
+- insert:
+    - id: taskflow-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: taskflow
+        transport: stdio
+        command: /absolute/path/to/taskflow-mcp/.venv/bin/taskflow-mcp
+        env:
+          TASKFLOW_URL: http://localhost:8000
+          TASKFLOW_EMAIL: you@example.com
+          TASKFLOW_PASSWORD: "…"
+        failOnStartupError: true
+```
+
+Tools appear as `mcp__taskflow__*` in every session of the profile.
+
+**Pi** — `~/.pi/agent/mcp.json` (user level; a trusted project's
+`.pi/mcp.json` overrides per name):
+
+```json
+{
+  "mcpServers": {
+    "taskflow": {
+      "command": "/absolute/path/to/taskflow-mcp/.venv/bin/taskflow-mcp",
+      "env": {
+        "TASKFLOW_URL": "http://localhost:8000",
+        "TASKFLOW_EMAIL": "you@example.com",
+        "TASKFLOW_PASSWORD": "…"
+      }
+    }
+  }
+}
+```
+
+Or `pi mcp add taskflow --env KEY=VALUE -- <bin>`; `/mcp` inspects and
+reconnects inside a session.
+
+**Hermes** — `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  taskflow:
+    command: "/absolute/path/to/taskflow-mcp/.venv/bin/taskflow-mcp"
+    env:
+      TASKFLOW_URL: "http://localhost:8000"
+      TASKFLOW_EMAIL: "you@example.com"
+      # ${VAR} placeholders resolve from the environment (including
+      # ~/.hermes/.env) at connect time.
+      TASKFLOW_PASSWORD: "…"
+```
+
+Or `hermes mcp add taskflow --command <bin> --env KEY=VALUE`; `/reload mcp`
+picks it up in a running session; `tools.include`/`tools.exclude` filters the
+exposed surface.
+
 **Any other client** — same shape: a stdio command plus the env vars above.
 The server advertises the name `TaskFlow` and on-connect instructions that
 tell the agent to start with `taskflow_whoami`.
