@@ -240,3 +240,5 @@ Test notes:
 surfaces `ToolError` messages to the model as `is_error` results — anything
 else is genericised to "Error executing tool …". The HTTP status stays
 available on the exception for tests and programmatic use.
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/lorenzoamantea1-taskflow-mcp-as783h?v=302cd6a0f0c1a8200ab11885dbceb51c)](https://m8ven.ai/mcp/lorenzoamantea1-taskflow-mcp-as783h?s=readme)
